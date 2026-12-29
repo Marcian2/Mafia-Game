@@ -1,4 +1,4 @@
-const CACHE = 'mafia-moderator-v2';
+const CACHE = 'mafia-moderator-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

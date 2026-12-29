@@ -69,10 +69,22 @@
       miller:['Miller','🧱','town','Civilian who appears guilty to Police.'],
       civilian:['Civilian','👥','town','Vote out all Evil players during the Day.']
     };
-    const defaults=['Marcian','Victor','Ioana','Leahu','Adin','Denisa','Lini','Vale','Player 9'];
+    const defaults=Array.from({length:9},(_,i)=>`Player ${i+1}`);
     const $=id=>document.getElementById(id), clone=o=>JSON.parse(JSON.stringify(o));
     const fresh=()=>({screen:'setup',tab:'players',count:9,names:defaults.slice(),judge:0,preset:0,counts:{},players:[],reveal:0,viewed:false,unlocked:false,phase:'Night',round:1,bullet:false,winner:'',logs:[]});
-    let s=fresh(); try{Object.assign(s,JSON.parse(localStorage.mafiaModerator||'{}'))}catch{}
+    let s=fresh();
+    try {
+      const saved=JSON.parse(localStorage.mafiaModerator||'null');
+      if(saved) {
+        Object.assign(s,saved);
+        if((!Array.isArray(saved.players)||saved.players.length===0)&&Array.isArray(saved.names)&&saved.names.length===8&&saved.names.every((name,i)=>name===`Friend ${i+1}`)) {
+          s.count=9;
+          s.names=defaults.slice();
+          s.judge=0;
+          s.counts=clone(totals(s.count-1)[s.preset]?.counts||totals(s.count-1)[0].counts);
+        }
+      }
+    } catch {}
     function save(){try{localStorage.mafiaModerator=JSON.stringify(s)}catch{}}
     function totals(n){let evil=Math.max(1,Math.round(n*.25)),police=n>=12?2:1,medic=n>=13?2:1;return [
       {name:'Classic Balanced',counts:{killer:evil,godfather:0,police,medic,vigilante:0,jester:0,undercover:0,miller:0}},
