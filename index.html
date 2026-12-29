@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mafia Judge">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <title>Mafia Moderator</title>
+  <style>
+    :root{color-scheme:dark;--bg:#070b14;--panel:#131c31;--raised:#0f172a;--line:#29344a;--muted:#94a3b8;--teal:#14b8a6;--red:#ef4444;--amber:#f59e0b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#1e293b,var(--bg) 58%);color:#f8fafc;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100dvh}
+    button,input,select,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation}.shell{max-width:520px;min-height:100dvh;margin:auto;padding:0 14px calc(92px + env(safe-area-inset-bottom))}
+    header{position:sticky;top:0;z-index:2;margin:0 -14px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#070b14ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+    h1{font-size:17px;margin:0}.subtitle,.hint{color:var(--muted);font-size:13px;margin:5px 0 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+    h2{font-size:17px;margin:0 0 6px}.row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.stack{display:grid;gap:10px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.tabs button,.secondary,.phase button,.setup-choice{background:var(--raised);border:1px solid var(--line);color:#e2e8f0;border-radius:12px;padding:12px;min-height:46px;font-weight:700}.tabs button.active,.setup-choice.active{border-color:var(--teal);color:#5eead4}.primary{background:linear-gradient(135deg,#ef4444,#dc2626);border:0;color:white;border-radius:12px;padding:14px;font-weight:800;min-height:48px;width:100%}.teal{background:linear-gradient(135deg,#14b8a6,#0d9488);border:0;color:#042f2e;border-radius:12px;padding:14px;font-weight:800;min-height:48px;width:100%}
+    input,select,textarea{width:100%;min-height:46px;background:var(--raised);color:white;border:1px solid var(--line);border-radius:10px;padding:10px 12px}textarea{min-height:100px}.count{width:74px;text-align:center;font-size:19px;font-weight:800}.names{display:grid;gap:8px;margin-top:12px}.name-row{display:flex;align-items:center;gap:8px}.name-row b{width:28px;text-align:center;color:var(--muted)}.judge{white-space:nowrap;background:var(--raised);border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:10px}.judge.active{color:#fde68a;border-color:var(--amber)}
+    .setup-choice{text-align:left;width:100%;margin-top:8px}.badge{display:inline-block;border:1px solid #475569;background:#1e293b;border-radius:99px;padding:4px 9px;margin:3px;font-size:12px}.evil{color:#fca5a5}.town{color:#7dd3fc}.neutral{color:#d8b4fe}.player{padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--raised);margin-top:8px}.player.out{opacity:.55}.screen{display:none}.screen.active{display:block}.hidden{display:none!important}.fixed{position:fixed;bottom:0;left:0;right:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:#070b14ed;border-top:1px solid var(--line);z-index:3}.fixed>div{max-width:492px;margin:auto}.role-card{text-align:center;padding:24px}.role-icon{font-size:48px}.role-name{font-size:28px;font-weight:900;margin:8px}.log{max-height:240px;overflow:auto}.log p{background:var(--raised);padding:10px;border-radius:9px;font-size:13px}
+    @media(min-width:560px){.shell{margin-top:12px;border:1px solid var(--line);border-radius:24px;background:#070b14eF;overflow:hidden}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header><div><h1>🎭 Mafia Moderator</h1><p class="subtitle" id="status">Role setup · saved on this device</p></div><button class="secondary" id="judgeShortcut">Judge</button></header>
+    <main id="setup" class="screen active">
+      <nav class="tabs"><button class="active" data-tab="players">Players</button><button data-tab="setups">Setups</button><button data-tab="custom">Custom</button></nav>
+      <section id="players" class="card">
+        <h2>Players &amp; Judge</h2><p class="hint">7–30 people. The Judge does not receive a role.</p>
+        <div class="row"><button class="secondary" id="minus" aria-label="Decrease players">−</button><input id="count" class="count" type="number" min="7" max="30" value="9" aria-label="Total players"><button class="secondary" id="plus" aria-label="Increase players">+</button></div>
+        <p id="countSummary" class="hint"></p><div id="names" class="names"></div>
+        <label class="hint" for="paste" style="display:block;margin-top:12px">Paste names (one per line or comma-separated)</label><textarea id="paste" placeholder="Names"></textarea><button class="secondary" id="applyNames" style="width:100%;margin-top:8px">Apply names</button>
+      </section>
+      <section id="setups" class="card hidden"><h2>Role Setups</h2><p class="hint">Choose a balanced preset for this player count.</p><div id="presets"></div></section>
+      <section id="custom" class="card hidden"><h2>Custom roles</h2><p class="hint">Role changes replace a Civilian. Evil count and a minimum number of Civilians are protected.</p><div id="customRoles" class="stack"></div></section>
+    </main>
+    <main id="reveal" class="screen">
+      <section class="card role-card"><p class="hint" id="progress"></p><h2 id="revealName"></h2>
+        <div id="revealLock"><p class="hint">Pass the phone to this player, then reveal their secret role.</p><button class="primary" id="revealButton">👁 Reveal my role</button></div>
+        <div id="secret" class="hidden"><div class="role-icon" id="roleIcon"></div><div class="role-name" id="roleName"></div><span class="badge" id="team"></span><p class="hint" id="roleDesc"></p><p id="partners" class="hint"></p><button class="teal" id="nextReveal">Next player</button></div>
+        <div id="revealDone" class="hidden"><h2>All roles revealed</h2><p class="hint">Pass the phone back to the Judge.</p><button class="teal" id="openJudge">Open Judge Dashboard</button></div>
+      </section>
+    </main>
+    <main id="judgeScreen" class="screen">
+      <section id="judgeLock" class="card"><h2>Judge Dashboard</h2><p class="hint">Only the Judge should continue.</p><button class="teal" id="unlock">Unlock dashboard</button></section>
+      <div id="dashboard" class="hidden">
+        <section class="card"><div class="row between"><h2 id="round"></h2><span class="badge" id="alive"></span></div><div class="phase row"><button id="nightButton">🌙 Night</button><button id="dayButton">☀️ Day</button></div>
+          <div id="nightActions" class="stack"><label>Evil target<select id="killTarget"></select></label><label>Medic save<select id="saveTarget"></select></label><label>Police check<select id="checkTarget"></select></label><p class="hint" id="policeResult"></p><label>Vigilante shot<select id="vigTarget"></select></label><button class="primary" id="resolveNight">Resolve Night</button></div>
+          <div id="dayActions" class="stack hidden"><label>Day vote<select id="voteTarget"></select></label><button class="primary" id="executeVote">Execute Vote</button></div><p id="winner" class="hint"></p></section>
+        <section class="card"><h2>Roster</h2><div id="roster"></div></section><section class="card"><h2>Action log</h2><div id="logs" class="log"></div></section>
+        <section class="row"><button class="secondary" id="newGame" style="flex:1">New game</button><button class="secondary" id="backSetup" style="flex:1">Setup</button><button class="secondary" id="reset" style="flex:1">Reset save</button></section>
+      </div>
+    </main>
+  </div>
+  <div class="fixed"><div id="setupDock"><button class="primary" id="deal">🎲 Shuffle &amp; deal roles</button></div></div>
+  <script>
+  (()=>{'use strict';
+    const roles={
+      killer:['Killer','🔪','evil','Eliminate Town players during the Night.'],
+      godfather:['Godfather','🕴️','evil','Evil boss; Police checks see you as innocent.'],
+      police:['Police','🕵️','town','Investigate one player each Night.'],
+      medic:['Medic','🩺','town','Protect one player from night attacks.'],
+      vigilante:['Vigilante','🔫','town','Town shooter with one bullet for the game.'],
+      jester:['Jester','🃏','neutral','Win alone if voted out during the Day.'],
+      undercover:['Undercover Cop','🕶️','town','Town member who appears guilty to Police.'],
+      miller:['Miller','🧱','town','Civilian who appears guilty to Police.'],
+      civilian:['Civilian','👥','town','Vote out all Evil players during the Day.']
+    };
+    const defaults=['Marcian','Victor','Ioana','Leahu','Adin','Denisa','Lini','Vale','Player 9'];
+    const $=id=>document.getElementById(id), clone=o=>JSON.parse(JSON.stringify(o));
+    const fresh=()=>({screen:'setup',tab:'players',count:9,names:defaults.slice(),judge:0,preset:0,counts:{},players:[],reveal:0,viewed:false,unlocked:false,phase:'Night',round:1,bullet:false,winner:'',logs:[]});
+    let s=fresh(); try{Object.assign(s,JSON.parse(localStorage.mafiaModerator||'{}'))}catch{}
+    function save(){try{localStorage.mafiaModerator=JSON.stringify(s)}catch{}}
+    function totals(n){let evil=Math.max(1,Math.round(n*.25)),police=n>=12?2:1,medic=n>=13?2:1;return [
+      {name:'Classic Balanced',counts:{killer:evil,godfather:0,police,medic,vigilante:0,jester:0,undercover:0,miller:0}},
+      {name:'Action / Chaos',counts:{killer:evil,godfather:0,police,medic,vigilante:1,jester:1,undercover:0,miller:0}},
+      {name:'Undercover / Deception',counts:{killer:Math.max(1,evil-(n>=10?1:0)),godfather:n>=10?1:0,police,medic,vigilante:n>=12?1:0,jester:n>=15?1:0,undercover:1,miller:0}}
+    ].map(p=>{p.counts.civilian=Math.max(0,n-Object.values(p.counts).reduce((a,b)=>a+b,0));return p})}
+    function currentPreset(){return totals(s.count-1)[s.preset]||totals(s.count-1)[0]}
+    function usePreset(){s.counts=clone(currentPreset().counts)}
+    function tab(name){s.tab=name;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));['players','setups','custom'].forEach(x=>$(x).classList.toggle('hidden',x!==name));save()}
+    function screen(name){s.screen=name;['setup','reveal','judgeScreen'].forEach(x=>$(x).classList.toggle('active',x===(name==='judge'?'judgeScreen':name)));$('setupDock').classList.toggle('hidden',name!=='setup');save();render()}
+    function setCount(n){s.count=Math.max(7,Math.min(30,Number(n)||9));while(s.names.length<s.count)s.names.push(`Player ${s.names.length+1}`);s.judge=Math.min(s.judge,s.count-1);usePreset();render()}
+    function renderSetup(){
+      $('count').value=s.count;$('countSummary').textContent=`${s.count-1} active + 1 Judge · Judge: ${s.names[s.judge]||'Judge'}`;
+      $('names').innerHTML='';s.names.slice(0,s.count).forEach((name,i)=>{const row=document.createElement('div');row.className='name-row';row.innerHTML=`<b>${i+1}</b><input aria-label="Player ${i+1} name"><button class="judge ${i===s.judge?'active':''}">${i===s.judge?'⚖ Judge':'Judge'}</button>`;row.querySelector('input').value=name;row.querySelector('input').oninput=e=>{s.names[i]=e.target.value;save();$('countSummary').textContent=`${s.count-1} active + 1 Judge · Judge: ${s.names[s.judge]||'Judge'}`};row.querySelector('button').onclick=()=>{s.judge=i;renderSetup();save()};$('names').append(row)});
+      $('presets').innerHTML='';totals(s.count-1).forEach((p,i)=>{const b=document.createElement('button');b.className=`setup-choice ${s.preset===i?'active':''}`;b.innerHTML=`<b>${p.name}</b><br><span class="hint">${Object.entries(p.counts).filter(x=>x[1]).map(([k,v])=>`${v} ${roles[k][0]}`).join(' · ')}</span>`;b.onclick=()=>{s.preset=i;usePreset();renderSetup();save()};$('presets').append(b)});
+      $('customRoles').innerHTML='';Object.keys(roles).filter(k=>k!=='civilian').forEach(k=>{const row=document.createElement('div');row.className='row between player';const val=s.counts[k]||0;row.innerHTML=`<span>${roles[k][1]} ${roles[k][0]}</span><div class="row"><button class="secondary" aria-label="Remove ${roles[k][0]}">−</button><b>${val}</b><button class="secondary" aria-label="Add ${roles[k][0]}">+</button></div>`;row.querySelectorAll('button')[0].onclick=()=>adjust(k,-1);row.querySelectorAll('button')[1].onclick=()=>adjust(k,1);$('customRoles').append(row)});
+    }
+    function adjust(k,d){const c=s.counts,n=s.count-1,evil=(c.killer||0)+(c.godfather||0),minCiv=Math.max(1,Math.floor(n/6)),maxEvil=Math.floor((n-1)/2);if(d<0&&c[k]>0){c[k]--;c.civilian++}else if(d>0&&c.civilian>minCiv&&(!(k==='killer'||k==='godfather')||evil<maxEvil)&&(!['godfather'].includes(k)||!c.godfather)&&(!['police'].includes(k)||c.police<Math.floor(n/7))){c[k]=(c[k]||0)+1;c.civilian--}save();renderSetup()}
+    function deal(){const deck=[];Object.entries(s.counts).forEach(([k,n])=>{for(let i=0;i<n;i++)deck.push(k)});for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}s.players=s.names.slice(0,s.count).map((name,i)=>({name:name.trim()||`Player ${i+1}`,role:deck[i]||'civilian',alive:true})).filter((_,i)=>i!==s.judge);s.reveal=0;s.viewed=false;s.unlocked=false;s.phase='Night';s.round=1;s.bullet=false;s.winner='';s.logs=['Game started.'];screen('reveal')}
+    function renderReveal(){const done=s.reveal>=s.players.length;$('progress').textContent=done?'Complete':`Player ${s.reveal+1} of ${s.players.length}`;$('revealName').textContent=done?'Ready':s.players[s.reveal].name;$('revealLock').classList.toggle('hidden',done||s.viewed);$('secret').classList.toggle('hidden',done||!s.viewed);$('revealDone').classList.toggle('hidden',!done);if(!done&&s.viewed){const p=s.players[s.reveal],r=roles[p.role];$('roleIcon').textContent=r[1];$('roleName').textContent=r[0];$('team').textContent=r[2]==='evil'?'Evil Team':r[2]==='neutral'?'Neutral':'Town Team';$('roleDesc').textContent=r[3];$('partners').textContent=r[2]==='evil'?'Evil teammates: '+s.players.filter(q=>q!==p&&roles[q.role][2]==='evil').map(q=>q.name).join(', '):''}}
+    function log(t){s.logs.unshift(`[${s.phase} ${s.round}] ${t}`)}
+    function win(){const alive=s.players.filter(p=>p.alive),evil=alive.filter(p=>roles[p.role][2]==='evil').length;if(evil===0)return'Town wins — all Evil players are out.';if(evil>=alive.length-evil)return'Evil wins — they control the town.';return''}
+    function fillSelect(id){const e=$(id);e.innerHTML='<option value="">— None —</option>'+s.players.filter(p=>p.alive).map(p=>`<option value="${encodeURIComponent(p.name)}">${p.name.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</option>`).join('')}
+    function choice(id){return decodeURIComponent($(id).value||'')}
+    function renderJudge(){const locked=!s.unlocked;$('judgeLock').classList.toggle('hidden',!locked);$('dashboard').classList.toggle('hidden',locked);if(locked)return;const alive=s.players.filter(p=>p.alive),evil=alive.filter(p=>roles[p.role][2]==='evil').length;$('round').textContent=`${s.phase} ${s.round}`;$('alive').textContent=`${alive.length} alive · ${evil} Evil`;['killTarget','saveTarget','checkTarget','vigTarget','voteTarget'].forEach(fillSelect);$('nightActions').classList.toggle('hidden',s.phase!=='Night');$('dayActions').classList.toggle('hidden',s.phase!=='Day');$('winner').textContent=s.winner||win();$('roster').innerHTML=s.players.map(p=>`<div class="player ${p.alive?'':'out'}"><div class="row between"><b>${p.name.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</b><span>${p.alive?'Alive':'Out'}</span></div><span class="badge">${roles[p.role][1]} ${roles[p.role][0]}</span></div>`).join('');$('logs').innerHTML=s.logs.map(x=>`<p>${x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</p>`).join('')}
+    function render(){renderSetup();if(s.screen==='reveal')renderReveal();if(s.screen==='judge')renderJudge()}
+    document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));$('count').onchange=e=>setCount(e.target.value);$('minus').onclick=()=>setCount(s.count-1);$('plus').onclick=()=>setCount(s.count+1);$('applyNames').onclick=()=>{const a=$('paste').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);if(a.length){s.names=a;s.judge=0;setCount(Math.min(30,Math.max(7,a.length)))}};
+    $('deal').onclick=deal;$('revealButton').onclick=()=>{s.viewed=true;save();renderReveal()};$('nextReveal').onclick=()=>{s.reveal++;s.viewed=false;save();renderReveal()};$('openJudge').onclick=()=>screen('judge');$('judgeShortcut').onclick=()=>screen('judge');$('unlock').onclick=()=>{s.unlocked=true;save();renderJudge()};$('nightButton').onclick=()=>{s.phase='Night';save();renderJudge()};$('dayButton').onclick=()=>{s.phase='Day';save();renderJudge()};$('checkTarget').onchange=()=>{const p=s.players.find(x=>x.name===choice('checkTarget'));const guilty=p&&['killer','undercover','miller'].includes(p.role);$('policeResult').textContent=p?`${guilty?'GUILTY':'INNOCENT'}${p.role==='godfather'?' (Godfather appears innocent)':''}`:''};
+    $('resolveNight').onclick=()=>{const kill=choice('killTarget'),save=choice('saveTarget'),vig=choice('vigTarget'),checked=choice('checkTarget'),deaths=[];[ [kill,'Killer'],[vig,'Vigilante'] ].forEach(([name,source])=>{if(name&&name!==save&&(!source.startsWith('Vigilante')||!s.bullet)){const p=s.players.find(x=>x.name===name&&x.alive);if(p){p.alive=false;deaths.push(`${name} (${source})`)}}});if(vig)s.bullet=true;if(checked){const p=s.players.find(x=>x.name===checked);log(`Police checked ${checked} → ${p&&['killer','undercover','miller'].includes(p.role)?'GUILTY':'INNOCENT'}.`)}log(deaths.length?`Eliminated: ${deaths.join(', ')}.`:'No night eliminations.');s.phase='Day';save();renderJudge()};
+    $('executeVote').onclick=()=>{const name=choice('voteTarget'),p=s.players.find(x=>x.name===name&&x.alive);if(p){p.alive=false;log(`Voted out ${name} (${roles[p.role][0]}).`);if(p.role==='jester')s.winner=`Jester (${name}) wins alone!`}s.round++;s.phase='Night';save();renderJudge()};$('newGame').onclick=deal;$('backSetup').onclick=()=>screen('setup');$('reset').onclick=()=>{localStorage.removeItem('mafiaModerator');location.reload()};
+    if(!s.counts||!Object.keys(s.counts).length)usePreset();$('count').value=s.count;tab(s.tab||'players');render();screen(s.screen||'setup');
+    if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(e=>console.error('Offline support unavailable',e));
+  })();
+  </script>
+</body>
+</html>
